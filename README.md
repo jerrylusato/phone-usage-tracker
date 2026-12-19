@@ -23,6 +23,14 @@ The signed APK is at `app/build/outputs/apk/release/app-release.apk`.
 
 Or install over USB with `adb install -r app/build/outputs/apk/release/app-release.apk`.
 
+## Visual identity
+
+The Usage mark appears on the launcher and in report notifications. Android 13+ launchers
+can apply system colors to the monochrome adaptive icon. The in-app theme follows light
+and dark mode with a fixed palette independent of wallpaper. See `res/values/colors.xml`
+and `ui/Theme.kt` under the app sources. Forest (#074638), mint (#79E6C4), ivory (#FFFAF0)
+and teal (#168267) are shared with Mac Usage and the website.
+
 ## Software updates
 
 Install 1.2.0 over an older signed APK once, without uninstalling. From 1.2.0, the dashboard

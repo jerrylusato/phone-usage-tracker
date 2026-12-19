@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (build 5)
+
+- Look for the new Usage icon on your home screen and in report notifications.
+- Charts and controls now use our forest, mint and ivory palette in light and dark mode.
+- Themed launcher icons follow your system colors on supported Android launchers.
+
 ## 1.2.0 (build 4)
 
 - Tap Update on the dashboard to review the release, download it and confirm installation in Android.

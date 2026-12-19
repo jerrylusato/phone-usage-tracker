@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.PhoneUsage" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.PhoneUsage" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/usage_forest</item>
+        <item name="android:colorAccent">@color/usage_mint</item>
+    </style>
 </resources>
