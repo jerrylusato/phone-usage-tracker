@@ -4,16 +4,20 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -75,8 +80,14 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            PhoneUsageTheme {
-                AppRoot(viewModel, updates)
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val dark = state.appearance.isDark(isSystemInDarkTheme())
+            LaunchedEffect(dark) {
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            }
+            PhoneUsageTheme(darkTheme = dark) {
+                AppRoot(viewModel, updates, state)
             }
         }
     }
@@ -96,12 +107,11 @@ private enum class DeleteTarget { MONTH, OLDER, ALL }
 private enum class TimeTarget { DAILY, WEEKLY }
 
 @Composable
-private fun AppRoot(viewModel: UsageViewModel, updates: Updates) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+private fun AppRoot(viewModel: UsageViewModel, updates: Updates, state: UiState) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var tab by remember { mutableStateOf(Tab.DASHBOARD) }
+    var tab by rememberSaveable { mutableStateOf(Tab.DASHBOARD) }
     var deleteTarget by remember { mutableStateOf<DeleteTarget?>(null) }
     var timeTarget by remember { mutableStateOf<TimeTarget?>(null) }
     var exportAll by remember { mutableStateOf(true) }
@@ -182,6 +192,7 @@ private fun AppRoot(viewModel: UsageViewModel, updates: Updates) {
                 Tab.SETTINGS -> SettingsScreen(
                     updates = updates,
                     state = state,
+                    onAppearanceChange = viewModel::setAppearance,
                     onToggleTracking = viewModel::setTracking,
                     onCollectNow = { viewModel.refresh(collectFirst = true) },
                     onGrantUsageAccess = { openUsageAccessSettings(context) },

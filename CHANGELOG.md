@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (build 6)
+
+- Choose System, Light or Dark in Settings → Appearance.
+- System follows Android by default. Phone Usage remembers your choice when you reopen it.
+
 ## 1.2.1 (build 5)
 
 - Look for the new Usage icon on your home screen and in report notifications.
