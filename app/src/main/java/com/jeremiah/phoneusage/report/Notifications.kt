@@ -55,6 +55,7 @@ object Notifications {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_REPORTS)
+            .setColor(context.getColor(R.color.usage_teal))
             .setSmallIcon(R.drawable.ic_stat_usage)
             .setContentTitle(report.title)
             .setContentText(report.body.lineSequence().firstOrNull().orEmpty())
