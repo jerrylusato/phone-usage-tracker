@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (build 4)
+
+- Tap Update on the dashboard to review the release, download it and confirm installation in Android.
+- Check manually in Settings or leave daily checks on. Downloads require your approval.
+- Tracking and reports work offline. Only software updates use the internet.
+
 ## 1.1.1 (build 3) — initial public baseline
 
 - Local application usage history and dashboard.

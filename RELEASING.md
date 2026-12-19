@@ -10,14 +10,14 @@ Ubuntu with Java 21, explicitly provisioned Android SDK 36, and Build Tools 36.1
 Actions are pinned to commit revisions, including Gradle wrapper validation. Dependabot maintains action dependencies.
 Signing secrets are only used by the tag release workflow, never by pull requests.
 
-Update `versionName` and increment `versionCode` in `app/build.gradle.kts`, update the
-changelog, and merge the verified change before tagging. The initial public version is
+Update `versionName` and increment `versionCode` in `app/build.gradle.kts`, start the changelog with
+`## 1.2.0 (build 4)` using the new values and 1–1024 characters of plain text notes, and merge the verified change before tagging. The initial public version is
 1.1.1 (build 3); earlier build numbers are not represented as invented release entries.
 
 ```sh
 python3 scripts/release.py --validate-only
-git tag v1.1.1
-git push origin v1.1.1
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 Use the new version's tag for later releases. Tags must match the configured version.
@@ -53,20 +53,32 @@ Review changes to release workflows carefully because they can access these secr
 
 The release reruns tests/lint, builds the signed APK, verifies its signing certificate,
 checks the actual package version/application ID against Gradle metadata and the tag,
-and rejects an APK declaring `android.permission.INTERNET`.
+requires the v1.1.1 signing certificate fingerprint, and checks for both
+`android.permission.INTERNET` and `android.permission.REQUEST_INSTALL_PACKAGES`.
+These permissions are for the direct APK distribution channel. Exclude the self-updater
+and use Play-managed updates if a Play build is introduced.
 
 Published assets are `phone-usage-<version>.apk`, `SHA256SUMS`, and
-`release-manifest.json` (version, build number, source commit, filenames, sizes, SHA-256).
+`release-manifest.json` (version, build number, source commit, release notes, filenames, sizes, SHA-256).
 GitHub issues a build provenance attestation for the APK. Verify downloaded assets with:
 
 ```sh
 sha256sum -c SHA256SUMS
-gh attestation verify phone-usage-1.1.1.apk --repo jerrylusato/phone-usage-tracker
+gh attestation verify phone-usage-1.2.0.apk --repo jerrylusato/phone-usage-tracker
 ```
 
-GitHub Releases provide permanent download URLs; Actions artifacts are for verification,
-not the public download channel. Android updates remain manual APK installations.
-Download the newer APK and install over the existing app to retain local history.
+## Update contract
+
+GitHub Releases provide permanent download URLs. The website exposes stable releases through
+`GET https://usage.jerrylusato.com/api/releases`. The app uses the phone entry only, ignores
+builds at or below its version code and treats unavailable metadata as a failed check.
+Deploy the updated website before publishing 1.2.0. Existing 1.1.1 users upgrade manually once.
+
+The updater downloads from the expected versioned GitHub URL into private cache after user
+approval. It verifies size, SHA-256, package ID, version, build and the current signing
+certificate before granting the installer read access to the APK. Test upgrades over the
+previous release, including declined permission, cancelled install and retained history.
+Do not uninstall to fix a signature mismatch. Check the release key and ship a corrected build.
 
 ## Repository protections
 

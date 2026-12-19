@@ -22,8 +22,8 @@ android {
         applicationId = "com.jeremiah.phoneusage"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -62,10 +62,10 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     lint {
-        // The app is intentionally offline: no INTERNET permission is declared anywhere.
         warningsAsErrors = false
         abortOnError = true
     }
