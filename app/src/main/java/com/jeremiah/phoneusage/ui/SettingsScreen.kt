@@ -11,8 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jeremiah.phoneusage.UiState
-import com.jeremiah.phoneusage.updates.Updates
+import com.jeremiah.phoneusage.data.Appearance
 import com.jeremiah.phoneusage.data.MonthKeys
+import com.jeremiah.phoneusage.updates.Updates
 import com.jeremiah.phoneusage.util.Format
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -23,6 +24,7 @@ import java.util.Locale
 internal fun SettingsScreen(
     updates: Updates,
     state: UiState,
+    onAppearanceChange: (Appearance) -> Unit,
     onToggleTracking: (Boolean) -> Unit,
     onCollectNow: () -> Unit,
     onGrantUsageAccess: () -> Unit,
@@ -57,6 +59,21 @@ internal fun SettingsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
+        }
+
+        item {
+            SectionCard(title = "Appearance", subtitle = "System follows your device settings.") {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    Appearance.entries.forEachIndexed { index, option ->
+                        SegmentedButton(
+                            selected = state.appearance == option,
+                            onClick = { onAppearanceChange(option) },
+                            shape = SegmentedButtonDefaults.itemShape(index, Appearance.entries.size),
+                            icon = {},
+                        ) { Text(option.label) }
+                    }
+                }
+            }
         }
 
         item {

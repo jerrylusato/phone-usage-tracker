@@ -7,6 +7,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.jeremiah.phoneusage.data.Appearance
 import com.jeremiah.phoneusage.data.MonthKeys
 import com.jeremiah.phoneusage.data.PeriodSummary
 import com.jeremiah.phoneusage.data.UsageRepository
@@ -34,6 +35,7 @@ data class ReportSettings(
 )
 
 data class UiState(
+    val appearance: Appearance = Appearance.SYSTEM,
     val loading: Boolean = true,
     val busy: Boolean = false,
     val hasUsageAccess: Boolean = false,
@@ -61,11 +63,16 @@ data class UiState(
 class UsageViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = UsageRepository(application)
-    private val _state = MutableStateFlow(UiState())
+    private val _state = MutableStateFlow(UiState(appearance = repository.prefs.appearance))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
         refresh(collectFirst = true)
+    }
+
+    fun setAppearance(appearance: Appearance) {
+        repository.prefs.appearance = appearance
+        _state.update { it.copy(appearance = appearance) }
     }
 
     // ------------------------------------------------------------------ loading

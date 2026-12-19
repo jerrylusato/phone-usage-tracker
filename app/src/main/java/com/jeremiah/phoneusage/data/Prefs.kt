@@ -1,13 +1,32 @@
 package com.jeremiah.phoneusage.data
 
 import android.content.Context
+import androidx.core.content.edit
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-/** Small amount of local bookkeeping: where collection got to, and whether it is on. */
+enum class Appearance(val label: String) {
+    SYSTEM("System"), LIGHT("Light"), DARK("Dark");
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        SYSTEM -> systemDark
+        LIGHT -> false
+        DARK -> true
+    }
+
+    companion object {
+        fun fromPreference(value: String?): Appearance = entries.firstOrNull { it.name == value } ?: SYSTEM
+    }
+}
+
+/** Local preferences and collection bookkeeping. */
 class Prefs(context: Context) {
 
     private val sp = context.getSharedPreferences("phone_usage", Context.MODE_PRIVATE)
+
+    var appearance: Appearance
+        get() = Appearance.fromPreference(sp.getString(KEY_APPEARANCE, null))
+        set(value) = sp.edit { putString(KEY_APPEARANCE, value.name) }
 
     /** Timestamp of the newest event already written to disk. Next query starts just after it. */
     var eventCursor: Long
@@ -64,6 +83,7 @@ class Prefs(context: Context) {
     }
 
     private companion object {
+        const val KEY_APPEARANCE = "appearance"
         const val KEY_EVENT_CURSOR = "event_cursor"
         const val KEY_LAST_DAILY = "last_daily_rollup_day"
         const val KEY_LAST_COLLECTED = "last_collected_at"

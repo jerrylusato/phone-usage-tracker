@@ -1,6 +1,5 @@
 package com.jeremiah.phoneusage.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -11,7 +10,7 @@ import com.jeremiah.phoneusage.R
 
 @Composable
 fun PhoneUsageTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean,
     content: @Composable () -> Unit,
 ) {
     val forest = colorResource(R.color.usage_forest)
