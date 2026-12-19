@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jeremiah.phoneusage.UiState
+import com.jeremiah.phoneusage.updates.Updates
 import com.jeremiah.phoneusage.data.PeriodSummary
 import com.jeremiah.phoneusage.util.Format
 import java.time.LocalDate
@@ -24,7 +25,8 @@ private enum class Scope(val label: String, val short: String) {
 }
 
 @Composable
-fun DashboardScreen(
+internal fun DashboardScreen(
+    updates: Updates,
     state: UiState,
     onGrantUsageAccess: () -> Unit,
     onRefresh: () -> Unit,
@@ -47,7 +49,12 @@ fun DashboardScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Greeting(state) }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Greeting(state) }
+                UpdateButton(updates)
+            }
+        }
 
         if (!state.hasUsageAccess) {
             item { UsageAccessCard(onGrantUsageAccess) }

@@ -49,11 +49,13 @@ jobs:
           set -euo pipefail
           test -n "$ANDROID_STORE_PASSWORD" && test -n "$ANDROID_KEY_ALIAS" && test -n "$ANDROID_KEY_PASSWORD"
           ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease --no-daemon
-      - name: Verify package signature, metadata, and offline permission contract
+      - name: Verify package signature, metadata, and updater permissions
         run: |
           set -euo pipefail
           APK=app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/signer.txt"
+          # Existing public install identity from the v1.1.1 APK.
+          grep -Fx 'Signer #1 certificate SHA-256 digest: fbbe578fb2512058928bb972340a9b2d59533300c9713bbc41a6be8feaab4d13' "$RUNNER_TEMP/signer.txt"
           "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
           python3 - <<'PYCODE'
           import json, os
@@ -65,9 +67,10 @@ jobs:
           assert f"versionCode='{metadata['versionCode']}'" in badging
           assert "name='com.jeremiah.phoneusage'" in badging
           PYCODE
-          if "$ANDROID_HOME/build-tools/36.1.0/aapt" dump permissions "$APK" | grep -q 'android.permission.INTERNET'; then
-            echo 'Release violates the offline permission contract'; exit 1
-          fi
+          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump permissions "$APK" > "$RUNNER_TEMP/permissions.txt"
+          for permission in INTERNET REQUEST_INSTALL_PACKAGES; do
+            grep -F "name='android.permission.$permission'" "$RUNNER_TEMP/permissions.txt"
+          done
           mkdir -p dist
           cp "$APK" "dist/phone-usage-${TAG#v}.apk"
           python3 scripts/release.py --tag "$TAG" "dist/phone-usage-${TAG#v}.apk"
@@ -82,7 +85,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo 'Release already exists; publish a new version instead of replacing assets'; exit 1
           fi
-          gh release create "$TAG" dist/* --verify-tag --title "Phone Usage ${TAG#v}" --generate-notes
+          gh release create "$TAG" dist/*.apk dist/SHA256SUMS dist/release-manifest.json --verify-tag --title "Phone Usage ${TAG#v}" --generate-notes
       - name: Remove temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jeremiah.phoneusage.UiState
+import com.jeremiah.phoneusage.updates.Updates
 import com.jeremiah.phoneusage.data.MonthKeys
 import com.jeremiah.phoneusage.util.Format
 import java.time.DayOfWeek
@@ -19,7 +20,8 @@ import java.util.Locale
 
 @Suppress("LongParameterList")
 @Composable
-fun SettingsScreen(
+internal fun SettingsScreen(
+    updates: Updates,
     state: UiState,
     onToggleTracking: (Boolean) -> Unit,
     onCollectNow: () -> Unit,
@@ -203,10 +205,12 @@ fun SettingsScreen(
             }
         }
 
+        item { UpdateSettings(updates) }
+
         item {
             SectionCard(title = "Privacy") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PrivacyLine("No internet permission is declared, so nothing can be uploaded.")
+                    PrivacyLine("Only software updates use the internet. Usage data stays on this phone.")
                     PrivacyLine("Data lives in this app's private storage and is removed if you uninstall.")
                     PrivacyLine("Only usage statistics are read — no messages, contacts, location or camera.")
                     PrivacyLine("Reports are generated on the phone and shown as local notifications.")
@@ -217,7 +221,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     subtitle: String?,
     checked: Boolean,

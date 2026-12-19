@@ -41,27 +41,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.jeremiah.phoneusage.report.Notifications
 import com.jeremiah.phoneusage.ui.DashboardScreen
 import com.jeremiah.phoneusage.ui.HistoryScreen
 import com.jeremiah.phoneusage.ui.PhoneUsageTheme
 import com.jeremiah.phoneusage.ui.ReportTimePickerDialog
 import com.jeremiah.phoneusage.ui.SettingsScreen
+import com.jeremiah.phoneusage.updates.Updates
 import java.time.DayOfWeek
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: UsageViewModel by viewModels()
+    private val updates: Updates by viewModels()
     private var resumedBefore = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Notifications.ensureChannel(this)
         viewModel.ensureScheduled()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    updates.check(manual = false)
+                    delay(60_000)
+                }
+            }
+        }
         setContent {
             PhoneUsageTheme {
-                AppRoot(viewModel)
+                AppRoot(viewModel, updates)
             }
         }
     }
@@ -81,7 +96,7 @@ private enum class DeleteTarget { MONTH, OLDER, ALL }
 private enum class TimeTarget { DAILY, WEEKLY }
 
 @Composable
-private fun AppRoot(viewModel: UsageViewModel) {
+private fun AppRoot(viewModel: UsageViewModel, updates: Updates) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -147,6 +162,7 @@ private fun AppRoot(viewModel: UsageViewModel) {
             }
             when (tab) {
                 Tab.DASHBOARD -> DashboardScreen(
+                    updates = updates,
                     state = state,
                     onGrantUsageAccess = { openUsageAccessSettings(context) },
                     onRefresh = { viewModel.refresh(collectFirst = true) },
@@ -164,6 +180,7 @@ private fun AppRoot(viewModel: UsageViewModel) {
                 )
 
                 Tab.SETTINGS -> SettingsScreen(
+                    updates = updates,
                     state = state,
                     onToggleTracking = viewModel::setTracking,
                     onCollectNow = { viewModel.refresh(collectFirst = true) },

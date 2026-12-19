@@ -1,11 +1,10 @@
 # Phone Usage
 
-A local-only Android app that records how you use your phone, shows it on a dashboard, and
+An Android app with local usage storage that records how you use your phone, shows it on a dashboard, and
 sends you scheduled weekly (and optional daily) summaries as notifications.
 
-Nothing is uploaded. The app does not declare `android.permission.INTERNET`, so the process
-cannot open a network connection at all. Recorded data is never deleted automatically — only
-when you ask, one month at a time.
+Tracking and reports work offline. Only software updates use the internet. The app never
+uploads usage data. History stays on the phone until you delete it or uninstall the app.
 
 Built for a Samsung Galaxy S22+ (Android 16 / One UI), but runs on anything from Android 8.
 
@@ -23,6 +22,18 @@ The signed APK is at `app/build/outputs/apk/release/app-release.apk`.
      handling can delay background collection and report delivery by hours.
 
 Or install over USB with `adb install -r app/build/outputs/apk/release/app-release.apk`.
+
+## Software updates
+
+Install 1.2.0 over an older signed APK once, without uninstalling. From 1.2.0, the dashboard
+shows **Update** only for a newer build. Review the notes and size, choose **Download update**,
+then **Install update**. If prompted, allow installs from Phone Usage and return to confirm.
+You can dismiss the sheet or cancel the download. Android controls installation.
+
+**Settings → Software updates** shows the version and last successful check. Automatic checks
+run daily while the app is open and are on by default. Turn them off to use **Check for updates**
+manually. Checks contact usage.jerrylusato.com and downloads use GitHub. These services can
+see ordinary request metadata such as your IP address. No usage records are sent.
 
 ## What "screen time" means here
 
